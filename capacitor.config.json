@@ -1,0 +1,9 @@
+{
+  "appId": "com.dailyreport.app",
+  "appName": "数据汇报",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

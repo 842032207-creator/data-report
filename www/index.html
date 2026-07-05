@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="数据汇报">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a73e8">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-152.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <title>每日数据汇报</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 状态栏占位 -->
+  <div class="status-bar-placeholder"></div>
+
+  <!-- iOS风格导航栏 -->
+  <header class="nav-bar">
+    <div class="nav-bar-inner">
+      <div class="nav-title" id="pageTitle">数据看板</div>
+      <div class="nav-date" id="todayDisplay"></div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="content" id="mainContent">
+
+    <!-- 数据看板 -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-scroll">
+        <div class="ios-card summary-card">
+          <div class="summary-text" id="dashboardSummary">
+            <div class="empty-state">
+              <div class="empty-icon">📊</div>
+              <p>暂无数据</p>
+              <p class="hint">前往「数据录入」开始录入</p>
+            </div>
+          </div>
+        </div>
+        <div class="dashboard-grid" id="dashboardGrid"></div>
+      </div>
+    </div>
+
+    <!-- 数据录入 -->
+    <div id="page-entry" class="page">
+      <div class="page-scroll">
+        <div class="ios-card">
+          <div class="ios-list-item">
+            <label class="list-label">选择日期</label>
+            <input type="date" id="entryDate" class="ios-date-input">
+          </div>
+        </div>
+        <div id="entryStatus" class="entry-status empty">
+          <span>📌 请为所选日期录入各平台数据</span>
+        </div>
+        <div class="ios-segment" id="platformTabs"></div>
+        <div class="ios-card" id="entryForm">
+          <div id="metricInputs"></div>
+          <div class="btn-row">
+            <button class="ios-btn ios-btn-primary" id="btnSaveEntry">保存数据</button>
+            <button class="ios-btn ios-btn-secondary" id="btnClearEntry">清空</button>
+          </div>
+        </div>
+        <div class="ios-card">
+          <div class="ios-list-item" style="border:none">
+            <span class="list-label">数据管理</span>
+          </div>
+          <div class="btn-row">
+            <button class="ios-btn ios-btn-secondary" id="btnExport" style="flex:1">📤 导出</button>
+            <button class="ios-btn ios-btn-secondary" id="btnImport" style="flex:1">📥 导入</button>
+            <input type="file" id="importFile" accept=".json" style="display:none">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 智能分析 -->
+    <div id="page-analysis" class="page">
+      <div class="page-scroll">
+        <div class="ios-card">
+          <div class="ios-list-item">
+            <label class="list-label">分析日期</label>
+            <input type="date" id="analysisDate" class="ios-date-input">
+            <button class="ios-btn ios-btn-primary ios-btn-sm" id="btnRunAnalysis">分析</button>
+          </div>
+        </div>
+        <div id="analysisContent">
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <p>选择日期后点击"分析"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据报告 -->
+    <div id="page-report" class="page">
+      <div class="page-scroll">
+        <div class="ios-card">
+          <div class="ios-list-item">
+            <label class="list-label">报告日期</label>
+            <input type="date" id="reportDate" class="ios-date-input">
+            <button class="ios-btn ios-btn-primary ios-btn-sm" id="btnGenReport">生成</button>
+          </div>
+        </div>
+        <div id="reportContent">
+          <div class="empty-state">
+            <div class="empty-icon">📄</div>
+            <p>选择日期后点击"生成报告"</p>
+          </div>
+        </div>
+        <div class="btn-row report-actions" id="reportActions" style="display:none">
+          <button class="ios-btn ios-btn-primary" id="btnCopyReport">📋 复制</button>
+          <button class="ios-btn ios-btn-success" id="btnDownloadReport">⬇️ 下载</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 历史数据 -->
+    <div id="page-history" class="page">
+      <div class="page-scroll">
+        <div id="historyContent"></div>
+      </div>
+    </div>
+
+    <!-- 指标管理 -->
+    <div id="page-mgmt" class="page">
+      <div class="page-scroll">
+        <div class="ios-card">
+          <div class="btn-row">
+            <button class="ios-btn ios-btn-secondary" id="btnAddPlatform" style="flex:1">➕ 添加平台</button>
+            <button class="ios-btn ios-btn-secondary" id="btnResetConfig" style="flex:1">↩️ 恢复默认</button>
+          </div>
+        </div>
+        <div id="mgmtContent"></div>
+        <div class="btn-row" style="padding:16px">
+          <button class="ios-btn ios-btn-primary" id="btnSaveConfig" style="width:100%">💾 保存配置</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- iOS 底部 Tab Bar -->
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-item active" data-page="dashboard">
+      <span class="tab-icon">📈</span>
+      <span class="tab-label">看板</span>
+    </button>
+    <button class="tab-item" data-page="entry">
+      <span class="tab-icon">✏️</span>
+      <span class="tab-label">录入</span>
+    </button>
+    <button class="tab-item" data-page="analysis">
+      <span class="tab-icon">🔍</span>
+      <span class="tab-label">分析</span>
+    </button>
+    <button class="tab-item" data-page="report">
+      <span class="tab-icon">📄</span>
+      <span class="tab-label">报告</span>
+    </button>
+    <button class="tab-item" data-page="mgmt">
+      <span class="tab-icon">⚙️</span>
+      <span class="tab-label">管理</span>
+    </button>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
