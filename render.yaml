@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: daily-data-report
+    env: node
+    region: singapore
+    plan: free
+    buildCommand: 'npm install'
+    startCommand: 'node server.js'
+    healthCheckPath: /api/data
+    envVars:
+      - key: ADMIN_PW
+        value: admin123
+      - key: NODE_VERSION
+        value: 18

@@ -7,9 +7,9 @@ const path = require('path');
 const crypto = require('crypto');
 
 const app = express();
-const PORT = 8899;
+const PORT = process.env.PORT || 8899;
 const DATA_FILE = path.join(__dirname, 'data.json');
-const ADMIN_PASSWORD = process.env.ADMIN_PW || 'admin123'; // 管理员密码，可通过环境变量修改
+const ADMIN_PASSWORD = process.env.ADMIN_PW || 'admin123';
 const tokens = new Set(); // 有效的管理员 token
 
 // 确保 data.json 存在

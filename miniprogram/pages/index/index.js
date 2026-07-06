@@ -4,7 +4,7 @@ const app = getApp()
 Page({
   data: {
     // 后端地址（含数据同步和权限管理）
-    webUrl: 'https://1b218341d50d6a.lhr.life'
+    webUrl: 'https://daily-data-report.onrender.com'
   },
 
   onLoad() {
