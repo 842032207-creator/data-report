@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "每日数据汇报",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f2f2f7",
+  "usingComponents": {}
+}

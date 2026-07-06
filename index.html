@@ -133,6 +133,23 @@
     <div id="page-mgmt" class="page">
       <div class="page-scroll">
         <div class="ios-card">
+                  <div class="ios-card" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white">
+          <div style="padding:16px">
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px">☁️ 数据同步</div>
+            <div style="font-size:13px;margin-bottom:12px">数据云端存储，所有录入自动同步，他人可见</div>
+            <div style="display:flex;gap:8px">
+              <button class="ios-btn" id="btnSyncNow" style="background:rgba(255,255,255,0.25);color:white;flex:1;padding:8px">🔄 手动同步</button>
+              <button class="ios-btn" id="btnShareLink" style="background:rgba(255,255,255,0.25);color:white;flex:1;padding:8px" onclick="navigator.clipboard.writeText(window.location.href);App.toast('✅ 链接已复制','success')">📤 复制链接</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:8px;opacity:0.8">
+              <span id="shareUrl" style="font-family:monospace;font-size:10px">(加载中...)</span>
+              <span id="adminBadge" class="admin-badge" style="background:var(--ios-gray6);color:var(--ios-text3)">👁️ 浏览模式</span>
+            </div>
+            <div id="adminPanel" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.2)">
+              <button class="ios-btn" id="btnLogout" style="background:rgba(255,59,48,0.25);color:#ff3b30;width:100%;padding:6px;font-size:12px" onclick="App.doLogout()">🚪 退出管理</button>
+            </div>
+          </div>
+        </div>
           <div class="btn-row">
             <button class="ios-btn ios-btn-secondary" id="btnAddPlatform" style="flex:1">➕ 添加平台</button>
             <button class="ios-btn ios-btn-secondary" id="btnResetConfig" style="flex:1">↩️ 恢复默认</button>
@@ -179,5 +196,19 @@
       navigator.serviceWorker.register('./sw.js');
     }
   </script>
+  <!-- 管理员登录弹窗 -->
+  <div id="loginOverlay" class="login-overlay" style="display:none">
+    <div class="login-card">
+      <div class="login-title">🔐 管理员登录</div>
+      <div class="login-sub">请输入管理密码进入数据录入</div>
+      <input type="password" id="loginPwd" class="login-input" placeholder="管理密码" autocomplete="off">
+      <div class="login-error" id="loginErrorMsg"></div>
+      <div class="login-actions">
+        <button class="ios-btn ios-btn-secondary" id="btnLoginCancel" style="flex:1">取消</button>
+        <button class="ios-btn ios-btn-primary" id="btnLoginConfirm" style="flex:1">登录</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

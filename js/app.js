@@ -17,6 +17,17 @@ const App = {
     this.initDataMgmt();
     this.initMgmtPage();
     this.showPage('dashboard');
+    // 云端同步（后台静默）
+    this.syncFromCloud();
+    this._checkAdmin();
+    // 登录对话框事件
+    document.getElementById('btnLoginConfirm').addEventListener('click', () => this.doLogin());
+    document.getElementById('btnLoginCancel').addEventListener('click', () => {
+      document.getElementById('loginOverlay').style.display = 'none';
+    });
+    document.getElementById('loginPwd').addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') this.doLogin();
+    });
   },
 
   toast(msg, type = 'info') {
@@ -65,9 +76,13 @@ const App = {
 
     switch (pageId) {
       case 'dashboard': this.renderDashboard(); break;
-      case 'entry': this.renderEntryPlatformTabs(); break;
+      case 'entry':
+        if (!this._isAdmin) { this._showLoginPrompt(); return; }
+        this.renderEntryPlatformTabs(); break;
       case 'history': this.renderHistory(); break;
-      case 'mgmt': this.renderMgmt(); break;
+      case 'mgmt':
+        if (!this._isAdmin) { this._showLoginPrompt(); return; }
+        this.renderMgmt(); break;
     }
   },
 
@@ -216,7 +231,9 @@ const App = {
       }
     }
     DataStore.saveDayData(platform.id, dateStr, data);
-    this.toast(`✅ ${platform.name} 已保存`, 'success');
+    // 同步到云端
+    DataStore.saveDayDataAsync(platform.id, dateStr, data);
+    this.toast(`✅ ${platform.name} 已保存并同步`, 'success');
     this.renderEntryForm();
     if (this.currentPage === 'dashboard') this.renderDashboard();
   },
@@ -355,8 +372,9 @@ const App = {
   deleteHistoryDay(dateStr) {
     if (!confirm(`确定删除 ${dateStr} 的所有数据？`)) return;
     DataStore.removeDay(dateStr);
+    DataStore.removeDayAsync(dateStr);
     this.renderHistory();
-    this.toast(`已删除 ${dateStr}`, 'info');
+    this.toast(`已删除 ${dateStr}（含云端）`, 'info');
     if (this.currentPage === 'dashboard') this.renderDashboard();
   },
 
@@ -504,6 +522,130 @@ const App = {
     });
     DataStore.savePlatformCustomConfig(platforms);
     this.toast('✅ 配置已保存', 'success');
+  },
+
+
+  // ========== 权限管理 ==========
+
+  _isAdmin: false,
+
+  async _checkAdmin() {
+    this._isAdmin = await DataStore.checkAdmin();
+    this._updateAdminUI();
+  },
+
+  _updateAdminUI() {
+    // 更新导航栏管理状态
+    var navBadge = document.getElementById('navBadge');
+    if (!navBadge) {
+      navBadge = document.createElement('span');
+      navBadge.id = 'navBadge';
+      navBadge.className = 'admin-badge';
+      navBadge.style.marginLeft = '8px';
+      var navRight = document.querySelector('.nav-bar-inner') || document.querySelector('.nav-date');
+      if (navRight && navRight.parentNode) {
+        var container = document.createElement('div');
+        container.style.display = 'flex';
+        container.style.alignItems = 'center';
+        container.appendChild(navRight);
+        container.appendChild(navBadge);
+        navRight.parentNode.insertBefore(container, navRight);
+        container.querySelector('.nav-date').style.marginRight = '8px';
+      }
+    }
+    if (navBadge) {
+      navBadge.textContent = this._isAdmin ? '👑 管理员' : '👁️ 浏览';
+      navBadge.style.background = this._isAdmin ? '#E8F5E9' : 'var(--ios-gray6)';
+      navBadge.style.color = this._isAdmin ? '#2E7D32' : 'var(--ios-text3)';
+    }
+    // 更新管理页面的状态和退出按钮
+    var mgmtBadge = document.getElementById('adminBadge');
+    var adminPanel = document.getElementById('adminPanel');
+    if (mgmtBadge) {
+      mgmtBadge.textContent = this._isAdmin ? '👑 管理员模式' : '👁️ 浏览模式';
+      mgmtBadge.style.background = this._isAdmin ? '#E8F5E9' : 'var(--ios-gray6)';
+      mgmtBadge.style.color = this._isAdmin ? '#2E7D32' : 'var(--ios-text3)';
+    }
+    if (adminPanel) {
+      adminPanel.style.display = this._isAdmin ? 'block' : 'none';
+    }
+  },
+
+  /** 弹出登录对话框 */
+  _showLoginPrompt() {
+    document.getElementById('loginPwd').value = '';
+    document.getElementById('loginErrorMsg').textContent = '';
+    document.getElementById('loginOverlay').style.display = 'flex';
+    setTimeout(() => document.getElementById('loginPwd').focus(), 300);
+    this.toast('🔐 请先以管理员身份登录', 'info');
+  },
+
+  /** 管理员登录 */
+  async doLogin() {
+    var pwd = document.getElementById('loginPwd').value;
+    if (!pwd) { document.getElementById('loginErrorMsg').textContent = '请输入密码'; return; }
+    try {
+      var resp = await fetch(DataStore._apiBase + '/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pwd })
+      });
+      var result = await resp.json();
+      if (result.success) {
+        DataStore.setAuthToken(result.token);
+        this._isAdmin = true;
+        document.getElementById('loginOverlay').style.display = 'none';
+        this.toast('✅ 管理员登录成功', 'success');
+        this._updateAdminUI();
+        if (this.currentPage === 'entry' || this.currentPage === 'mgmt') {
+          this.showPage(this.currentPage);
+        }
+      } else {
+        document.getElementById('loginErrorMsg').textContent = '❌ 密码错误，请重试';
+      }
+    } catch (e) {
+      document.getElementById('loginErrorMsg').textContent = '❌ 网络错误，请稍后重试';
+    }
+  },
+
+  /** 退出管理 */
+  doLogout() {
+    DataStore.setAuthToken(null);
+    this._isAdmin = false;
+    document.getElementById('loginOverlay').style.display = 'none';
+    this.toast('已退出管理', 'info');
+    this._updateAdminUI();
+    if (this.currentPage === 'entry' || this.currentPage === 'mgmt') {
+      this.showPage('dashboard');
+    }
+  },
+
+  // ========== 云端同步 ==========
+
+  /** 从云端拉取数据 */
+  async syncFromCloud() {
+    try {
+      const data = await DataStore.pullFromCloud();
+      if (data && Object.keys(data).length > 0) {
+        // 刷新当前页面
+        if (this.currentPage === 'dashboard') this.renderDashboard();
+      }
+    } catch (e) {}
+  },
+
+  /** 手动触发全量同步 */
+  async doFullSync() {
+    this.toast('🔄 正在同步...', 'info');
+    // 先上传本地数据
+    await DataStore.syncAllToCloud();
+    // 再拉取云端数据
+    const data = await DataStore.pullFromCloud();
+    if (data) {
+      this.toast('✅ 同步完成', 'success');
+      if (this.currentPage === 'dashboard') this.renderDashboard();
+    } else {
+      this.toast('⚠️ 同步失败，请稍后重试', 'error');
+    }
   },
 };
 

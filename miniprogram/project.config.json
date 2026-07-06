@@ -1,0 +1,31 @@
+{
+  "description": "每日数据汇报 - 微信小程序",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "setting": {
+    "bundle": false,
+    "userConfirmedBundle": false,
+    "urlCheck": false,
+    "scopeDataCheck": false,
+    "minified": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "preloadBackgroundData": false,
+    "minifiedWXSS": true,
+    "minifiedWXML": true,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.7.12",
+  "appid": "请替换为你的小程序AppID",
+  "projectname": "每日数据汇报",
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}
